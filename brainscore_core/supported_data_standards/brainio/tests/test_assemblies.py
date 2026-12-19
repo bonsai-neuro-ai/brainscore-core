@@ -474,7 +474,8 @@ class TestDask:
 
 def test_repr(brainio_home_session):
     assy_hvm = MJ2015
-    repr_hvm = repr(assy_hvm)
+    with xr.set_options(display_max_rows=100):  # xarray>=2022.6 lists each level as a coordinate and hides some
+        repr_hvm = repr(assy_hvm)
     assert "neuroid" in repr_hvm
     assert "presentation" in repr_hvm
     assert "256" in repr_hvm
