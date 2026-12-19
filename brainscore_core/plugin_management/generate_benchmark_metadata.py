@@ -3,7 +3,7 @@ import yaml
 import re
 import requests
 from brainscore_core.plugin_management.import_plugin import import_plugin
-from brainscore_core.plugin_management.domain_plugin_interface import DomainPluginInterface
+from brainscore_core.plugin_management.domain_plugin_interface import DomainPluginInterface, to_builtin
 from typing import List, Optional, Any
 import sys
 
@@ -75,11 +75,11 @@ class BenchmarkMetadataGenerator:
                 yaml_path = os.path.join(benchmark_dir, yaml_filename)
 
             benchmark_dir_name = benchmark_dir.split("/")[-1]
-            new_metadata = {
+            new_metadata = to_builtin({
                 "stimulus_set": self.domain_plugin.create_stimuli_metadata(benchmark, benchmark_dir_name),
                 "data": self.domain_plugin.create_data_metadata(benchmark, benchmark_dir_name),
                 "metric": self.domain_plugin.create_metric_metadata(benchmark, benchmark_dir_name),
-            }
+            })
             if os.path.exists(yaml_path) and os.path.getsize(yaml_path) > 0:
                 with open(yaml_path, "r", encoding="utf-8") as file:
                     existing_metadata = yaml.safe_load(file) or {}

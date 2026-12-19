@@ -1,6 +1,25 @@
 from abc import ABC, abstractmethod
 from typing import Optional, Dict, Any, List
 
+import numpy as np
+
+
+def to_builtin(value: Any) -> Any:
+    """
+    Convert numpy scalars and arrays inside (nested) dicts, lists and tuples to plain Python values.
+    Metadata values often come from xarray coordinates, which give numpy scalars such as `numpy.str_`;
+    `yaml.dump` would write those as `!!python/object` tags that `yaml.safe_load` cannot read.
+    """
+    if isinstance(value, dict):
+        return {to_builtin(key): to_builtin(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [to_builtin(item) for item in value]
+    if isinstance(value, np.ndarray):
+        return to_builtin(value.tolist())
+    if isinstance(value, np.generic):
+        return value.item()
+    return value
+
 
 class DomainPluginInterface(ABC):
     """

@@ -2,7 +2,7 @@ import os
 import yaml
 from brainscore_core.metadata.contract import dump, get_path, put_path
 from brainscore_core.metadata.storage import from_legacy
-from brainscore_core.plugin_management.domain_plugin_interface import DomainPluginInterface
+from brainscore_core.plugin_management.domain_plugin_interface import DomainPluginInterface, to_builtin
 from typing import List, Optional, Any
 import sys
 
@@ -91,7 +91,7 @@ class ModelMetadataGenerator:
             yaml_path = metadata_file_path(model_dir)
 
             model_dir_name = model_dir.split("/")[-1]
-            new_metadata = self.domain_plugin.create_model_metadata(model, model_name, model_dir_name)
+            new_metadata = to_builtin(self.domain_plugin.create_model_metadata(model, model_name, model_dir_name))
 
             if os.path.exists(yaml_path) and os.path.getsize(yaml_path) > 0:
                 with open(yaml_path, "r", encoding="utf-8") as file:
