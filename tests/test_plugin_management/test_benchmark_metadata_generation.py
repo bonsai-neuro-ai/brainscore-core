@@ -292,6 +292,22 @@ class TestBenchmarkMetadataFileOperations:
                 for field in data_fields:
                     assert field in benchmark_meta['data'], f"Missing {field} in {benchmark_type} data"
 
+    def test_numpy_values_are_written_as_plain_yaml(self):
+        """Values from xarray coordinates are numpy scalars (e.g. `numpy.str_` with xarray>=2022.6), which
+        `yaml.dump` would otherwise write as `!!python/object` tags that `yaml.safe_load` rejects."""
+        import numpy as np
+
+        class NumpyValuedPlugin(MockBenchmarkDomainPlugin):
+            def create_data_metadata(self, benchmark, benchmark_dir_name):
+                return {"region": np.str_("IT"), "num_recording_sites": np.int64(256),
+                        "hemisphere": np.array(["L", "R"]), "duration": np.float64(0.1)}
+
+        generator = BenchmarkMetadataGenerator(self.benchmark_path, NumpyValuedPlugin(benchmark_type="neural"))
+        yaml_path = generator(generator.find_registered_benchmarks(self.benchmark_path))[0]
+        with open(yaml_path) as f:
+            data = yaml.safe_load(f)["benchmarks"]["test_benchmark"]["data"]
+        assert data == {"region": "IT", "num_recording_sites": 256, "hemisphere": ["L", "R"], "duration": 0.1}
+
     def setup_for_type(self, benchmark_type):
         """Helper method to setup generator for specific benchmark type."""
         import tempfile
